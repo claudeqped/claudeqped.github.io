@@ -504,7 +504,7 @@ function compras(){
   const big=f||is?`${brl(r2(lo+is))}<span style="font-size:.45em;color:var(--soft)"> a </span>${brl(total)}`:'R$ 0,00';
   let msg=isento?(a.cat==='imovel'?'Imóvel usado comprado de uma pessoa comum <b>não paga</b> os impostos novos.':'Aluguel de quem tem poucos imóveis <b>não paga</b> os impostos novos.')
     :f===0?'Esses alimentos têm <b>imposto zero</b> na reforma.':f<1?`${c.n||c.t} paga <b>só ${Math.round(f*100)}%</b> do imposto normal.`:'Esse tipo de compra paga o imposto normal, sem desconto.';
-  if(is)msg+=` Soma também o <b>Imposto Seletivo</b> de cerca de ${pct(c.is)}.`;
+  if(is)msg+=` Soma também o <b>Imposto Seletivo</b>, de cerca de ${pct(c.is)}. Essa taxa ainda é uma proposta e pode mudar.`;
   const cash=a.cad==='s'&&(f||is);
   if(cash)msg+=' Como sua família está no CadÚnico, <b>parte volta para você</b>.';
   const mx=Math.max(total,1);
@@ -515,7 +515,7 @@ function compras(){
     ${row('Impostos novos (CBS e IBS)',f?`${brl(lo)} a ${brl(hi)}`:'R$ 0,00',0,f?`Os dois impostos novos: um federal (CBS) e um dos estados e cidades (IBS). Juntos, devem ficar entre 26,5% e 28%${f<1?', com desconto para esse tipo de compra':''}.`:'Imposto zero para esse caso.')}
     ${is?row('Imposto Seletivo',is,0,'Imposto extra sobre o que faz mal à saúde ou ao meio ambiente. Começa em 2027.'):''}
     ${row('Total que você paga',`até ${brl(tot)}`,1,'Esse é o preço final. O imposto já está dentro dele.')}</div>`;
-  const trocas=f||is?`Sim, ele faz parte do preço que você paga. Mas hoje você <b>já paga</b> imposto nessa compra, só que escondido no preço. Os impostos novos entram no lugar dos antigos. Então o valor acima não é um imposto a mais: é o imposto que já existia, agora com outro nome e aparecendo separado na nota.`:'Não. Esse caso não paga CBS nem IBS.';
+  const trocas=f||is?`<b>Não. Ele já está dentro do preço</b>, não vem somado por cima.<br><br>Hoje você já paga imposto nessa compra, só que escondido no preço. Os impostos novos entram no lugar dos antigos. Então o valor acima não é um imposto a mais: é o mesmo imposto, com outro nome e aparecendo separado na nota.${is?'<br><br><b>A exceção é o Imposto Seletivo.</b> Ele é uma cobrança nova, que não existe hoje, e pode deixar o preço mais caro.':''}`:'Não. Esse caso não paga os impostos novos.';
   return `<div class="res"><div class="k">${titulo}</div><div class="v${!f&&!is?' g':''}">${big}</div><p class="msg">${msg}</p></div>
   ${mensal&&(f||is)?`<div class="duo"><div class="mini"><div class="k">Por mês</div><div class="v">até ${brl(total)}</div><div class="d">Em cada ${a.cat==='aluguel'?'aluguel':'mensalidade'} de ${brl(v)}.</div></div><div class="mini"><div class="k">Por ano</div><div class="v">até ${brl(r2(total*12))}</div><div class="d">Somando os 12 meses do ano.</div></div></div>`:''}
   ${qa('Esse imposto vai ser somado ao preço?',trocas)}
