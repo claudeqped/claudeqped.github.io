@@ -48,7 +48,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{o
 .cta.ghost{background:var(--fill);color:var(--blue)}
 .res{background:var(--card);border-radius:22px;padding:32px 24px;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .res .k{color:var(--soft);font-size:17px}
-.res .v{font:600 clamp(44px,11vw,72px)/1.05 -apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;letter-spacing:-.02em;margin:6px 0 10px}
+.res .v{font:600 clamp(44px,11vw,72px)/1.05 -apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;letter-spacing:-.02em;margin:6px 0 10px}.res .v .nw{white-space:nowrap}.res .v .ate{font-size:.45em;color:var(--soft)}.res .v:has(.ate){font-size:clamp(34px,9vw,60px)}
 .res .v.g{color:var(--green)}
 .res .msg{font-size:19px;max-width:32ch;margin:0 auto}
 .duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
@@ -65,6 +65,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{o
 .li>span:first-child{flex:1 1 0}.li>span:last-child{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
 .li small{display:block;color:var(--soft);font-size:14px;line-height:1.4;margin-top:2px;white-space:normal}
 .ans{width:100%;text-align:left}
+.li.ans{align-items:flex-start}.li.ans>span:first-child{flex:1 1 50%;min-width:0}.li.ans>span:last-child{flex:0 1 50%;white-space:normal;overflow-wrap:break-word;text-align:right}
 .ans span:last-child{color:var(--blue)}
 .bar{height:10px;border-radius:5px;background:var(--fill);overflow:hidden;margin:6px 0 2px}
 .bar i{display:block;height:100%;border-radius:5px;background:var(--blue)}
@@ -175,6 +176,7 @@ const efetiva=(anx,rbt)=>{const t=ANEXO[anx];if(rbt<=180000)return t[0][1];for(c
 const ANEXO_SERV={dent:'R',med:'R',psi:'R',fis:'R',eng:'R',ti:'R',cons:'R',pub:'R',adv:'IV',cont:'III',prof:'III',bel:'III',outro:'R'};
 const FATOR_RED={dent:.4,med:.4,psi:.4,fis:.4,adv:.7,cont:.7,eng:.7};
 const MEI_DAS=86.05;
+const LIM_ALUG=260500,RED_ALUG=651; // limite de receita e redutor social do aluguel, corrigidos pela inflação (Receita Federal, out/2026)
 // ganho de capital (pessoa física)
 const GC=[[5e6,.15],[1e7,.175],[3e7,.20],[Infinity,.225]];
 const gcImp=g=>{let t=0,prev=0;for(const[l,a]of GC){if(g>prev)t+=(Math.min(g,l)-prev)*a;prev=l}return r2(t)};
@@ -190,7 +192,7 @@ const CAT={
  refri:{t:'Refrigerante ou bebida doce',d:'Bebidas com açúcar adicionado',f:1,is:.026,trend:['up','Paga também o Imposto Seletivo','Bebida com açúcar ganha um imposto extra porque faz mal à saúde: cerca de 2,6%.']},
  cerveja:{t:'Cerveja',d:'Bebidas alcoólicas',f:1,is:.042,trend:['up','Paga também o Imposto Seletivo','Bebida alcoólica ganha um imposto extra: cerca de 4,2% na cerveja, 8% no vinho e até 24% na cachaça e no uísque.']},
  imovel:{t:'Comprar um imóvel',n:'A venda de imóvel novo',d:'Casa ou apartamento',f:.5,trend:['igual','Desconto de 50% e redutor','Imóvel paga metade do imposto normal. No imóvel novo, os primeiros R$ 100 mil não pagam nada. Imóvel usado comprado de uma pessoa comum não paga esse imposto.']},
- aluguel:{t:'Pagar aluguel',n:'O aluguel',d:'Aluguel residencial mensal',f:.3,trend:['igual','Desconto de 70% e redutor','Aluguel paga bem menos que o normal, e os primeiros R$ 600 do aluguel não pagam nada. Quem aluga de uma pessoa comum, com poucos imóveis, não paga esse imposto.']}
+ aluguel:{t:'Pagar aluguel',n:'O aluguel',d:'Aluguel residencial mensal',f:.3,trend:['igual','Desconto de 70% e redutor','Aluguel paga bem menos que o normal, e os primeiros cerca de R$ 650 do aluguel residencial não pagam nada. Quem aluga de uma pessoa comum, com poucos imóveis, não paga esse imposto.']}
 };
 
 // ===== ISS por cidade (arquivo oficial da NFS-e Nacional, iss.json) =====
@@ -209,6 +211,9 @@ pj:ic('<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 0 
 cp:ic('<path d="M5 7h14l-1.5 11a2 2 0 0 1-2 1.7h-7a2 2 0 0 1-2-1.7z"/><path d="M9 7a3 3 0 0 1 6 0"/>'),
 nota:ic('<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/>'),
 casa:ic('<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>'),
+inv:ic('<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/>'),
+hera:ic('<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s6 1 6 1c2-4 6-4 6-1s-6 1-6 1"/>'),
+cal:ic('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
 book:ic('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/>'),
 clt:ic('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
 aut:ic('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>'),
@@ -224,7 +229,7 @@ const chev='<svg class="chev" width="10" height="16" viewBox="0 0 10 16" fill="n
 // ===== Perguntas =====
 const FLOWS={
 ir:{title:'Quanto vou pagar de imposto de renda?',desc:'Com a nova isenção até R$ 5 mil de 2026',icon:'ir',steps:[
- {id:'tipo',type:'choice',q:'Como você recebe o seu dinheiro?',opts:[['clt','Carteira assinada','Salário de empresa (CLT)','clt'],['aut','Autônomo','Profissional liberal, prestador de serviço','aut'],['apo','Aposentado','Aposentadoria ou pensão do INSS','apo'],['emp','Dono de empresa','Pró-labore e lucros da empresa','pj']]},
+ {id:'tipo',type:'choice',q:'Como você recebe o seu dinheiro?',opts:[['clt','Carteira assinada','Salário de empresa (CLT)','clt'],['aut','Autônomo','Profissional liberal, prestador de serviço','aut'],['apo','Aposentado','Aposentadoria ou pensão do INSS','apo'],['emp','Dono de empresa','Pró-labore e lucros da empresa','pj'],['alug','Recebo aluguel','Imóveis alugados para outras pessoas','casa']]},
  {id:'renda',type:'money',q:s=>s.tipo==='apo'?'Quanto você recebe de aposentadoria por mês?':s.tipo==='aut'?'Quanto você recebe por mês?':'Qual é o seu salário bruto?',help:'O valor antes de qualquer desconto, como aparece no contracheque ou nos recibos.',chips:[3000,5000,8000,15000]},
  {id:'inss',type:'choice',q:'Você paga INSS?',help:'O INSS é o que você paga para ter aposentadoria. Ele também faz o imposto de renda diminuir.',when:s=>s.tipo==='aut',opts:[['20','Sim, pago o carnê','20% sobre o que recebo','sim'],['11r','A empresa desconta','11% retido no pagamento','sim'],['11s','Plano simplificado','11% sobre o salário mínimo','sim'],['0','Não pago','','nao']]},
  {id:'lc',type:'money',q:'Quanto você gasta por mês para trabalhar?',help:'Aluguel da sala, material, contador. Esses gastos fazem o imposto diminuir. Se não tiver, deixe em branco.',when:s=>s.tipo==='aut',optional:true},
@@ -239,9 +244,9 @@ pj:{title:'O que compensa mais: ser autônomo ou abrir empresa?',desc:'Veja quan
  {id:'dep',type:'count',q:'Quantas pessoas dependem de você?'}
 ]},
 cp:{title:'Quanto de imposto vou pagar nas compras?',desc:'Quanto do preço é imposto, e o que muda',icon:'cp',steps:[
- {id:'cat',type:'choice',q:'O que você vai comprar?',opts:Object.entries(CAT).map(([k,c])=>[k,c.t,c.d,''])},
+ {id:'cat',type:'choice',q:'Com o que você vai gastar?',opts:Object.entries(CAT).map(([k,c])=>[k,c.t,c.d,''])},
  {id:'quem',type:'choice',q:'Quem está vendendo o imóvel?',when:s=>s.cat==='imovel',opts:[['emp','Construtora ou incorporadora','Imóvel novo',''],['pf','Uma pessoa comum','Imóvel usado','']]},
- {id:'quem',type:'choice',q:'Quem é o dono do imóvel?',when:s=>s.cat==='aluguel',opts:[['emp','Imobiliária, empresa ou grande proprietário','Mais de 3 imóveis e mais de R$ 240 mil de aluguel por ano',''],['pf','Uma pessoa comum','Até 3 imóveis alugados','']]},
+ {id:'quem',type:'choice',q:'Quem é o dono do imóvel?',when:s=>s.cat==='aluguel',opts:[['emp','Imobiliária, empresa ou grande proprietário','4 imóveis ou mais e mais de R$ 260 mil de aluguel por ano',''],['pf','Uma pessoa comum','Até 3 imóveis alugados','']]},
  {id:'freq',type:'choice',q:'Você paga isso uma vez ou todo mês?',help:'Mensalidade de escola, plano de saúde, academia e assinaturas são pagos todo mês.',when:s=>!['imovel','aluguel','carro'].includes(s.cat),opts:[['uma','Uma vez só','Uma compra ou um serviço avulso',''],['mes','Todo mês','Mensalidade, plano, assinatura','']]},
  {id:'valor',type:'money',q:s=>s.cat==='aluguel'?'Qual é o valor do aluguel por mês?':s.cat==='imovel'?'Qual é o valor total do imóvel?':s.freq==='mes'?'Quanto você paga por mês?':'Qual é o preço da compra?',help:s=>(s.cat==='aluguel'?'O valor de um mês de aluguel':s.freq==='mes'?'O valor de uma mensalidade':'O preço que você paga, como aparece na etiqueta ou no orçamento')+'. A gente mostra quanto desse valor é imposto.',chips:s=>s.cat==='imovel'?[200000,350000,500000,1000000]:s.cat==='aluguel'?[1000,2000,3500,6000]:s.cat==='carro'?[60000,100000,150000,250000]:[50,500,2000,10000]},
  {id:'cad',type:'choice',q:'Sua família está no CadÚnico?',help:'É o cadastro de programas sociais. Vale para famílias com renda de até meio salário mínimo por pessoa.',when:s=>!['imovel','aluguel','carro'].includes(s.cat),opts:[['s','Sim','','sim'],['n','Não','','nao']]}
@@ -261,12 +266,40 @@ socio:{title:'Quanto o dono da empresa paga de imposto de renda?',desc:'Pró-lab
  {id:'lucro',type:'money',q:'Quanto você tira de lucro da empresa por mês?',help:'É o dinheiro que sobra na empresa e vai para você, além do pró-labore. Também é chamado de dividendos. Digite qualquer valor, sem limite.',optional:true},
  {id:'dep',type:'count',q:'Quantas pessoas dependem de você?',help:'Filhos, cônjuge sem renda ou pais que você sustenta. Cada um diminui o imposto do pró-labore.'}
 ]},
+alug:{title:'Recebo aluguel. Quanto pago de imposto?',desc:'Aluguel mensal ou por diária (temporada)',icon:'casa',steps:[
+ {id:'modo',type:'choice',q:'Como você aluga?',opts:[['mes','Aluguel mensal','Contrato de mais de 90 dias',''],['dia','Por diária ou temporada','Até 90 dias, como no Airbnb','']]},
+ {id:'valor',type:'money',q:s=>s.modo==='dia'?'Quanto você recebe de diárias por mês, em média?':'Quanto você recebe de aluguel por mês?',help:s=>s.modo==='dia'?'Some todos os imóveis. Use a média do ano: some o que recebeu em 12 meses e divida por 12.':'Some todos os imóveis que você aluga. Use só o aluguel, sem o condomínio pago pelo inquilino.'},
+ {id:'desp',type:'money',q:s=>s.modo==='dia'?'Quanto você paga por mês de IPTU, condomínio e taxa da plataforma ou administradora?':'Quanto você paga por mês de IPTU, condomínio ou taxa da imobiliária?',help:'Só o que sai do seu bolso, e não do inquilino. Esses gastos diminuem o imposto. Se não tiver, deixe em branco.',optional:true},
+ {id:'outra',type:'choice',q:'Você tem outra renda além do aluguel?',help:'O aluguel se soma às outras rendas na hora de calcular o imposto de renda.',opts:[['sal','Salário','Carteira assinada','clt'],['apo','Aposentadoria','Do INSS ou de outro órgão','apo'],['nao','Não','Vivo só do aluguel','']]},
+ {id:'renda',type:'money',q:s=>s.outra==='apo'?'Quanto você recebe de aposentadoria por mês?':'Qual é o seu salário bruto por mês?',help:'O valor antes dos descontos.',when:s=>s.outra!=='nao'},
+ {id:'qtd',type:'count',q:'Quantos imóveis você aluga?',help:'Quem aluga 4 imóveis ou mais e recebe mais de R$ 260 mil por ano paga também os impostos novos da reforma.'},
+ {id:'tipo',type:'choice',q:'Os imóveis são residenciais ou comerciais?',when:s=>(s.qtd||0)>3&&s.modo!=='dia',opts:[['res','Residenciais','Casas e apartamentos',''],['com','Comerciais','Lojas, salas e galpões','']]},
+ {id:'dep',type:'count',q:'Quantas pessoas dependem de você?',help:'Filhos, cônjuge sem renda ou pais que você sustenta. Cada um diminui o imposto.'}
+]},
+d13:{title:'Quanto sai de imposto no 13º e nas férias?',desc:'Com a nova isenção até R$ 5 mil',icon:'cal',steps:[
+ {id:'qual',type:'choice',q:'Qual pagamento você quer ver?',opts:[['13','13º salário','A segunda parcela, onde vêm os descontos',''],['fer','Férias','30 dias, com o terço a mais','']]},
+ {id:'sal',type:'money',q:'Qual é o seu salário bruto por mês?',help:'O valor antes dos descontos, como no contracheque.'},
+ {id:'dep',type:'count',q:'Quantas pessoas dependem de você?',help:'Filhos, cônjuge sem renda ou pais que você sustenta. Cada um diminui o imposto.'}
+]},
+inv:{title:'Quanto pago de imposto nos meus investimentos?',desc:'Renda fixa, ações, fundos imobiliários e cripto',icon:'inv',steps:[
+ {id:'tipo',type:'choice',q:'Em que você investe?',opts:[['rf','CDB, Tesouro Direto ou fundo de renda fixa','Renda fixa comum',''],['isen','LCI, LCA, CRI, CRA, poupança ou debênture incentivada','Investimentos sem imposto',''],['acao','Ações na bolsa','Compra e venda de ações',''],['fii','Fundos imobiliários','Rendimentos ou venda de cotas',''],['cripto','Criptomoedas','Bitcoin e outras','']]},
+ {id:'prazo',type:'choice',q:'Por quanto tempo o dinheiro ficou aplicado?',help:'Quanto mais tempo, menor o imposto.',when:s=>s.tipo==='rf',opts:[['180','Até 6 meses','',''],['360','De 6 meses a 1 ano','',''],['720','De 1 a 2 anos','',''],['mais','Mais de 2 anos','','']]},
+ {id:'fiit',type:'choice',q:'O que você recebeu do fundo?',when:s=>s.tipo==='fii',opts:[['rend','Rendimentos mensais','O dinheiro que o fundo paga todo mês',''],['venda','Lucro na venda de cotas','Vendeu as cotas mais caro do que comprou','']]},
+ {id:'oper',type:'choice',q:'Como você opera?',when:s=>s.tipo==='acao',opts:[['normal','Compro e vendo em dias diferentes','Operação comum',''],['day','Compro e vendo no mesmo dia','Day trade','']]},
+ {id:'vend',type:'money',q:s=>s.tipo==='cripto'?'Quanto você vendeu de cripto neste mês, no total?':'Quanto você vendeu de ações neste mês, no total?',help:'O valor total das vendas do mês, não só o lucro. Ele define se você tem isenção.',when:s=>s.tipo==='cripto'||(s.tipo==='acao'&&s.oper==='normal')},
+ {id:'lucro',type:'money',q:s=>s.tipo==='fii'&&s.fiit==='rend'?'Quanto o fundo te pagou?':'Quanto você ganhou (o lucro)?',help:s=>s.tipo==='rf'||s.tipo==='isen'?'Só o rendimento, sem o valor que você aplicou.':s.tipo==='fii'&&s.fiit==='rend'?'Os rendimentos que caíram na sua conta no mês.':'A diferença entre o valor de venda e o que você pagou.'}
+]},
+heranca:{title:'Vou receber uma herança ou doação. Quanto pago?',desc:'O imposto estadual sobre herança e doação',icon:'hera',steps:[
+ {id:'tipo',type:'choice',q:'O que você vai receber?',opts:[['her','Herança','Bens de alguém que faleceu',''],['doa','Doação','Um bem dado em vida','']]},
+ {id:'valor',type:'money',q:'Qual é o valor dos bens?',help:'O valor de mercado, ou seja, por quanto os bens seriam vendidos hoje.'},
+ {id:'uf',type:'choice',q:'Em qual estado?',help:'Na herança, vale o estado de quem faleceu. Na doação, o de quem doa. Imóvel paga sempre no estado onde ele fica.',opts:[['mg','Minas Gerais','',''],['outro','Outro estado','','']]}
+]},
 venda:{title:'Vou vender um bem. Quanto pago de imposto?',desc:'Casa, apartamento, carro ou outro bem seu',icon:'casa',steps:[
  {id:'bem',type:'choice',q:'O que você vai vender?',opts:[['imovel','Casa, apartamento ou terreno','',''],['veiculo','Carro, moto ou outro veículo','',''],['outro','Outro bem','Joias, equipamentos, obras de arte','']]},
  {id:'venda',type:'money',q:'Por quanto você vai vender? (valor total)',help:'O valor total da venda, mesmo que você receba parcelado.'},
- {id:'custo',type:'money',q:s=>s.bem==='imovel'?'Quanto você pagou nele, somando as reformas?':'Quanto você pagou nele?',help:s=>s.bem==='imovel'?'Use o valor da escritura mais as reformas com nota, como está na sua declaração do imposto de renda.':'Como está na sua declaração do imposto de renda.'},
+ {id:'custo',type:'money',q:s=>s.bem==='imovel'?'Quanto você pagou nele, somando as reformas?':'Quanto você pagou nele?',help:s=>s.bem==='imovel'?'Use o valor da escritura mais as reformas com nota, como está na sua declaração do imposto de renda.':'Como está na sua declaração do imposto de renda. Se ganhou de presente e não tem valor declarado, deixe em branco.',optional:true},
  {id:'unico',type:'choice',q:'É o seu único imóvel?',help:'E você não vendeu nenhum outro imóvel nos últimos 5 anos?',when:s=>s.bem==='imovel',opts:[['s','Sim','Único imóvel, sem outra venda em 5 anos','sim'],['n','Não','','nao']]},
- {id:'rein',type:'choice',q:'Vai usar o dinheiro para comprar outra casa em até 180 dias?',help:'Se você comprar outra casa ou apartamento com esse dinheiro, não paga imposto sobre o lucro.',when:s=>s.bem==='imovel',opts:[['s','Sim, todo o dinheiro','','sim'],['n','Não','','nao']]}
+ {id:'rein',type:'choice',q:'Vai usar o dinheiro para comprar outra casa em até 180 dias?',help:'Se você comprar outra casa ou apartamento com esse dinheiro, não paga imposto sobre o lucro.',when:s=>s.bem==='imovel'&&!(s.unico==='s'&&(s.venda||0)<=440000)&&(s.venda||0)>(s.custo||0),opts:[['s','Sim, todo o dinheiro','','sim'],['n','Não','','nao']]}
 ]},
 info:{title:'O que muda com a reforma tributária?',desc:'Um guia rápido, sem complicação',icon:'book',steps:[]}
 };
@@ -276,9 +309,10 @@ let S={flow:null,i:0,a:{},g:-1};
 const save=()=>window.claude?.hot?.snapshot?.(()=>S);
 const steps=()=>FLOWS[S.flow].steps.filter(st=>!st.when||st.when(S.a));
 const text=v=>typeof v==='function'?v(S.a):v;
-const HASH={socio:'socio',ir:'ir',pj:'pj',cp:'compras',info:'entenda',nota:'nota',venda:'venda'};
+FLOWS.compimovel={title:'Vou comprar um imóvel. Quanto de imposto vem no preço?',desc:'Imóvel novo ou usado, com as regras da reforma',icon:'casa',steps:FLOWS.cp.steps.filter(x=>x.id==='quem'||x.id==='valor')};
+const HASH={d13:'13-ferias',inv:'investimentos',heranca:'heranca',compimovel:'comprar-imovel',alug:'aluguel',socio:'socio',ir:'ir',pj:'pj',cp:'compras',info:'entenda',nota:'nota',venda:'venda'};
 
-function go(flow){S={flow,i:0,a:{},g:S.g};if(flow)location.hash=HASH[flow];else history.replaceState(null,'',location.pathname);render();}
+function go(flow){S={flow,i:0,a:flow==='compimovel'?{cat:'imovel'}:{},g:S.g};if(flow)location.hash=HASH[flow];else history.replaceState(null,'',location.pathname);render();}
 function next(){S.i++;render();}
 function back(){if(S.i>0)S.i--;else return go(null);render();}
 // Trava de validade: depois desta data a página mostra "acesso expirado". Para remover, deixe EXPIRA=''.
@@ -286,12 +320,16 @@ const EXPIRA='2026-12-18T13:00:00Z'; // 10h de 18/12/2026 no horário de Brasíl
 const expirou=()=>EXPIRA&&Date.now()>=Date.parse(EXPIRA);
 function bloqueio(){app.innerHTML=`<div class="fade" style="text-align:center;margin:auto 0"><h1>Acesso expirado</h1><p class="sub">Este link de demonstração da Calculadora da Reforma Tributária não está mais disponível.</p>${CONTATO?`<a class="cta" href="${CONTATO}?text=${encodeURIComponent('Olá! Tentei abrir a Calculadora da Reforma Tributária, mas o link expirou.')}" target="_blank" rel="noopener" style="text-decoration:none;max-width:360px;margin:0 auto">Fale com o contador</a>`:''}</div>`}
 if(EXPIRA){const ms=Date.parse(EXPIRA)-Date.now();if(ms>0&&ms<2147483647)setTimeout(()=>render(),ms+500)}
-function render(){if(S.flow==='ir'&&S.a&&S.a.tipo==='emp')return go('socio');if(expirou())return bloqueio();save();if(!S.flow)return home();if(S.flow==='info')return guide();const st=steps();if(S.i>=st.length)return result();question(st[S.i],S.i,st.length);}
+function render(){if(S.flow==='compimovel'&&S.a)S.a.cat='imovel';if(S.flow==='ir'&&S.a&&S.a.tipo==='emp')return go('socio');if(S.flow==='ir'&&S.a&&S.a.tipo==='alug')return go('alug');if(expirou())return bloqueio();save();if(!S.flow)return home();if(S.flow==='info')return guide();const st=steps();if(S.i>=st.length)return result();question(st[S.i],S.i,st.length);}
 
-// Gavetas da tela inicial. Critério: quem está pagando o imposto.
+// Gavetas da tela inicial, por assunto (pedido do Fábio).
 // 1) Você como pessoa (salário, aposentadoria, compras, venda de um bem seu).
 // 2) Você como profissional ou empresa (nota de serviço, escolher entre autônomo e CNPJ).
-const GAV=[['Para mim e minha família','Salário, aposentadoria, compras e venda de bens',['ir','cp','venda']],['Para o meu trabalho ou empresa','Nota de serviço, autônomo, MEI, Simples e o dono da empresa',['nota','pj','socio']]];
+const GAV=[['Salário e imposto de renda','Salário, aposentadoria, 13º, férias e dono de empresa',['ir','d13','socio']],
+ ['Imóveis e bens','Aluguel, diária, comprar ou vender imóvel, carro e outros bens',['alug','compimovel','venda']],
+ ['Compras do dia a dia','Quanto do preço é imposto',['cp']],
+ ['Trabalho e empresa','Nota de serviço, autônomo, MEI e Simples',['nota','pj']],
+ ['Investimentos e herança','Aplicações, ações, cripto, herança e doação',['inv','heranca']]];
 // Nos resultados, fica aberto só a resposta principal; o detalhe vai para gavetas fechadas.
 const ABERTO=new Set(['Os lucros pagam imposto?','Seu dinheiro no mês','Como esse imposto é pago?','Esse imposto vai ser somado ao preço?','O preço vai subir ou cair?','Por que essa diferença?','Atenção ao limite do Simples','E se o fator R passar de 28%?']);
 // Mensagem pronta para o WhatsApp: o que a pessoa perguntou, respondeu e o resultado.
@@ -369,12 +407,12 @@ function result(){
     if(c.final===0&&antes>0)msg='Boa notícia: com a nova lei você <b>não paga mais</b> imposto de renda.';
     else if(c.final===0)msg='Você é <b>isento</b>. Esse valor não paga imposto de renda.';
     else if(c.red>0)msg=`A nova lei tira <b>${brl(c.red)}</b> do seu imposto todo mês.`;
-    else msg='Acima de R$ 7.350 por mês a nova lei não dá desconto. O imposto continua igual ao de 2025.';
+    else msg='A partir de R$ 7.350 por mês a nova lei não dá desconto. O imposto continua igual ao de 2025.';
     const como=a.tipo==='aut'?'Você mesmo paga, todo mês, um boleto que gera no site da Receita (o carnê-leão). O prazo é o fim do mês seguinte. Se quem te paga é uma empresa, ela já desconta para você.':'A empresa ou o INSS desconta direto do seu pagamento, antes de o dinheiro cair na conta. Você não precisa pagar guia.';
     html=`<p class="ask">${FLOWS.ir.title}</p><div class="res"><div class="k">Seu imposto de renda por mês</div><div class="v${c.final===0?' g':''}">${brl(c.final)}</div><p class="msg">${msg}</p></div>
     <div class="duo"><div class="mini"><div class="k">Antes da reforma, por mês</div><div class="v">${brl(antes)}</div><div class="d">O que você pagaria pela regra de 2025, com a mesma renda.</div></div><div class="mini${eco>0?' best':''}"><div class="k">Você economiza por ano</div><div class="v">${brl(eco)}</div><div class="d">A diferença de cada mês vezes 12. É dinheiro que fica com você.</div></div></div>
     ${qa('Como esse imposto é pago?',como)}
-    ${qa('Quanto isso pesa no que eu ganho?',`O imposto é <b>${pct(efetiva)}</b> do que você recebe. Você está na faixa de ${pct(faixa(c.base))} da tabela, mas isso não quer dizer que paga ${pct(faixa(c.base))} de tudo: cada faixa só vale para a parte da renda que cai nela.`)}
+    ${qa('Quanto isso pesa no que eu ganho?',c.final===0?(antes>0?`Nada: você não paga imposto de renda. Pela tabela antiga, a sua renda pagaria ${brl(antes)} por mês, mas a nova lei zera esse valor para quem ganha até R$ 5 mil.`:'Nada: a parte da sua renda que pagaria imposto fica abaixo do limite de isenção.'):`O imposto é <b>${pct(efetiva)}</b> do que você recebe. Você está na faixa de ${pct(faixa(c.base))} da tabela, mas isso não quer dizer que paga ${pct(faixa(c.base))} de tudo: cada faixa só vale para a parte da renda que cai nela.`)}
     <div class="list"><h4>Seu dinheiro no mês</h4>${row('Você recebe',renda,0,'Valor bruto, antes de qualquer desconto.')}${lc?row('Gastos para trabalhar',-lc,0,'O que você gasta para trabalhar. Sai do seu bolso, mas diminui o imposto.'):''}${inss?row('INSS',-inss,0,'É o que garante a sua aposentadoria. Também diminui o imposto de renda.'):''}${row('Imposto de renda',-c.final,0,'Vai para o governo federal.')}${row('Sobra para você',liq,1,'O que realmente fica no seu bolso.')}</div>
     <div class="list"><h4>Como a conta foi feita</h4>${isento?row('Parte isenta (65 anos ou mais)',-isento,0,'Até R$ 1.903,98 da aposentadoria não paga imposto.'):''}${c.simpl?row('Desconto padrão',-SIMPL,0,`Todo mundo tem direito a esse desconto sem precisar comprovar nada. Usamos ele porque era maior que os seus outros descontos (${brl(legais)}).`):row('Deduções',-c.ded,0,`Tudo o que a lei deixa descontar antes de calcular: ${[lc&&'gastos do livro-caixa',inss&&'INSS',dep&&dep+' dependente(s) de R$ 189,59 cada'].filter(Boolean).join(', ')}.`)}${row('Valor que paga imposto',c.base,0,'É a parte da sua renda que realmente paga imposto.')}${row('Imposto pela tabela',c.bruto,0,'O que você pagaria sem a reforma.')}${row('Desconto da nova lei',-c.red,0,'A nova lei zera o imposto de quem ganha até R$ 5 mil e dá um desconto menor para quem ganha até R$ 7.350.')}${row('Imposto final',c.final,1)}</div>
     ${qa('E na declaração do ano que vem?','Vale a mesma regra: quem ganha até R$ 60 mil no ano não paga. Se você recebe de mais de um lugar, o valor pode mudar quando fizer a declaração.')}`;
@@ -389,9 +427,9 @@ function result(){
     if(total===0)msg='Com esses valores você <b>não paga</b> imposto de renda.';
     else if(irpfm>0)msg=`Como você recebe mais de R$ 600 mil por ano, entra a <b>regra nova de 2026</b>: quem ganha muito paga pelo menos ${pct(aliq)} de imposto sobre tudo o que recebe, incluindo os lucros.`;
     else if(ret>0)msg='A empresa desconta 10% dos lucros todo mês, porque passam de R$ 50 mil. Mas esse valor volta para você na declaração, porque a sua renda no ano não chega ao limite da regra nova.';
-    else msg='Só o pró-labore paga imposto. Os lucros continuam sem imposto, porque ficam abaixo de R$ 50 mil por mês e de R$ 600 mil no ano.';
+    else msg=L?'Só o pró-labore paga imposto. Os lucros continuam sem imposto, porque ficam abaixo de R$ 50 mil por mês e de R$ 600 mil no ano.':'Você só paga imposto sobre o pró-labore, como qualquer salário.';
     html=`<p class="ask">${FLOWS.socio.title}</p><div class="res"><div class="k">Seu imposto de renda por ano</div><div class="v${total===0?' g':''}">${brl(total)}</div><p class="msg">${msg}</p></div>
-    <div class="duo"><div class="mini"><div class="k">No pró-labore, por mês</div><div class="v">${brl(irP)}</div><div class="d">A empresa desconta do seu pró-labore todo mês.</div></div><div class="mini"><div class="k">Nos lucros, por mês</div><div class="v">${brl(ret)}</div><div class="d">${ret?'10% que a empresa segura e paga ao governo. É um adiantamento, acertado na declaração.':'Nada é descontado. Os lucros ficam abaixo de R$ 50 mil por mês.'}</div></div></div>
+    <div class="duo"><div class="mini"><div class="k">No pró-labore, por mês</div><div class="v">${brl(irP)}</div><div class="d">${p?'A empresa desconta do seu pró-labore todo mês.':'Você não tira pró-labore.'}</div></div><div class="mini"><div class="k">Nos lucros, por mês</div><div class="v">${brl(ret)}</div><div class="d">${ret?'10% que a empresa segura e paga ao governo. É um adiantamento, acertado na declaração.':L?'Nada é descontado. Os lucros ficam abaixo de R$ 50 mil por mês.':'Você não tira lucros.'}</div></div></div>
     <div class="duo"><div class="mini"><div class="k">Antes da regra nova, por ano</div><div class="v">${brl(antes)}</div><div class="d">Pela regra de 2025, os lucros não pagavam nada e o pró-labore não tinha o desconto novo.</div></div><div class="mini"><div class="k">Quanto pesa no que você recebe</div><div class="v">${pct(efet)}</div><div class="d">O imposto do ano dividido por tudo o que você tira da empresa no ano (${brl(ano)}).</div></div></div>
     ${qa('Como esse imposto é pago?',`<b>Pró-labore:</b> a empresa desconta todo mês e paga o governo por você.<br><br><b>Lucros:</b> ${ret?'a empresa segura 10% todo mês e paga o governo.':'até R$ 50 mil por mês, por empresa, nada é descontado.'}<br><br><b>Na declaração do ano seguinte:</b> ${irpfm>0?ajuste>0?`você paga mais <b>${brl(ajuste)}</b>, para completar o imposto mínimo de quem ganha mais de R$ 600 mil.`:ajuste<0?`você recebe de volta <b>${brl(-ajuste)}</b>, porque a empresa descontou mais do que o necessário.`:'as contas fecham, não sobra nem falta.':retAno>0?`você recebe de volta os <b>${brl(retAno)}</b> descontados dos lucros, porque a sua renda no ano ficou abaixo de R$ 600 mil.`:'não há nada a mais para pagar sobre os lucros.'}`)}
     ${qa('Os lucros pagam imposto?','Desde 2026, sim, em dois casos:<br><br><b>1. Mais de R$ 50 mil por mês da mesma empresa:</b> a empresa desconta 10% de tudo o que pagou naquele mês.<br><br><b>2. Mais de R$ 600 mil no ano, somando tudo:</b> a pessoa paga um imposto mínimo, que vai subindo até 10% para quem recebe R$ 1,2 milhão ou mais. O que já foi pago no pró-labore e os 10% descontados entram como desconto.<br><br>Abaixo desses valores, os lucros continuam sem imposto.')}
@@ -400,21 +438,67 @@ function result(){
     ${qa('Isso pode ficar menor?','Sim. Se a empresa já paga muito imposto sobre o lucro, a lei dá um desconto no imposto mínimo, que pode até zerar. Lucros que vieram de anos anteriores a 2026 e já foram aprovados também podem ficar de fora. O contador confere isso no seu caso.')}`;
   }
   if(S.flow==='pj'){
-    const isd=issDe(a),v=a.valor||0,iss=isd.taxa,dep=a.dep||0,sim=.06,cont=350,banco=150,pro=Math.min(r2(v*.28),v);
+    const isd=issDe(a),v=a.valor||0,iss=isd.taxa,dep=a.dep||0,cont=350,banco=150;
+    const tipoS=ANEXO_SERV[a.serv]||'R',anx=tipoS==='IV'?'IV':'III',precisa28=tipoS==='R',sim=efetiva(anx,v*12);
+    const pro=Math.min(v,precisa28?Math.max(MINIMO,r2(v*.28)):MINIMO),cpp=anx==='IV'?r2(pro*.20):0;
     const inssPF=r2(Math.min(v,TETO)*.11),issPF=r2(v*iss),irPF=calcIR(v,inssPF+dep*DEP).final,liqPF=r2(v-inssPF-irPF-issPF);
-    const das=r2(v*sim),inssPro=r2(Math.min(pro,TETO)*.11),irPro=calcIR(pro,inssPro+dep*DEP).final,liqPJ=r2(v-das-cont-banco-inssPro-irPro),lucro=r2(v-das-cont-banco-pro);
+    const das=r2(v*sim),inssPro=r2(Math.min(pro,TETO)*.11),irPro=calcIR(pro,inssPro+dep*DEP).final,lucro=Math.max(0,r2(v-das-cont-banco-pro-cpp));
+    const anoPJ=12*(pro+lucro),aliqM=anoPJ<=600000?0:anoPJ>=1200000?.10:(anoPJ/60000-10)/100,minMes=r2(Math.max(0,anoPJ*aliqM-irPro*12)/12);
+    const liqPJ=r2(pro-inssPro-irPro+lucro-minMes);
     const pjWin=liqPJ>liqPF,dif=Math.abs(liqPJ-liqPF),mx=Math.max(liqPF,liqPJ,1);
     const lim=v*12>4800000;
     html=`<p class="ask">${FLOWS.pj.title}</p><div class="res"><div class="k">Para você, compensa mais</div><div class="v g">${pjWin?'Abrir empresa':'Ser autônomo'}</div><p class="msg">Você fica com <b>${brl(dif)}</b> a mais por mês. São ${brl(dif*12)} por ano.</p></div>
     <div class="duo"><div class="mini${!pjWin?' best':''}"><div class="k">Autônomo: sobra por mês</div><div class="v">${brl(liqPF)}</div><div class="bar"><i style="width:${liqPF/mx*100}%"></i></div><div class="d">Você trabalha como pessoa física, com CPF, e emite um recibo (RPA).</div></div><div class="mini${pjWin?' best':''}"><div class="k">Empresa: sobra por mês</div><div class="v">${brl(liqPJ)}</div><div class="bar"><i style="width:${liqPJ/mx*100}%"></i></div><div class="d">Você abre um CNPJ, emite nota fiscal e paga uma guia única por mês.</div></div></div>
-    ${qa('Por que essa diferença?',pjWin?'Como autônomo, o imposto de renda chega a 27,5% sobre quase tudo o que você ganha. Com empresa, você paga uma taxa menor sobre o total e o restante chega a você sem imposto de renda.':'Ganhando esse valor, os gastos para manter uma empresa (contador e banco) custam mais do que você economizaria. Como autônomo, você ainda fica livre do imposto de renda.')}
+    ${qa('Por que essa diferença?',pjWin?'Como autônomo, o imposto de renda chega a 27,5% sobre quase tudo o que você ganha. Com empresa, você paga uma taxa menor sobre o total e o restante chega a você sem imposto de renda.':'Ganhando esse valor, os custos de manter uma empresa (contador, banco e os impostos dela) passam do que você economizaria no imposto de renda.')}
     <div class="list"><h4>Como autônomo</h4>${row('Você recebe',v)}${row('INSS (11%)',-inssPF,0,'Quem te contrata desconta e paga por você. Garante a sua aposentadoria. Pela regra do INSS, esse valor nunca passa de R$ 932,31 por mês.')}${row('Imposto de renda',-irPF,0,'Também descontado por quem paga, pela tabela de 2026.')}${row('ISS ('+pct(iss)+')',-issPF,0,isd.cidade?`Imposto da prefeitura de ${esc(isd.cidade)} para esse tipo de serviço.`:'Imposto da prefeitura sobre o serviço, na taxa que você escolheu.')}${row('Sobra para você',liqPF,1)}</div>
-    <div class="list"><h4>Como empresa</h4>${row('A empresa recebe',v)}${row('Simples Nacional (6%)',-das,0,'Um boleto só por mês, que junta todos os impostos da empresa. Quanto mais a empresa fatura, maior a taxa.')}${row('Contador',-cont,0,'Toda empresa precisa de contador. Usamos R$ 350 por mês.')}${row('Banco e taxas',-banco,0,'Conta da empresa e tarifas. Usamos R$ 150 por mês.')}${row('INSS do seu salário de sócio',-inssPro,0,`A empresa te paga um salário de ${brl(pro)} (o pró-labore), e sobre ele vai o INSS da sua aposentadoria. Esse salário precisa ser pelo menos 28% do que a empresa recebe para o imposto da empresa ficar baixo.`)}${row('Imposto de renda do pró-labore',-irPro,0,'Esse salário paga imposto de renda como qualquer salário.')}${row('Lucro que você retira',lucro,0,'O que sobra na empresa vem para você como lucro, sem imposto de renda (até R$ 50 mil por mês).')}${row('Sobra para você',liqPJ,1,'Pró-labore líquido mais o lucro.')}</div>
+    <div class="list"><h4>Como empresa</h4>${row('A empresa recebe',v)}${row('Simples Nacional ('+pct(sim)+')',-das,0,`Um boleto só por mês, que junta todos os impostos da empresa. A taxa depende do tipo de serviço e de quanto a empresa fatura no ano (aqui, ${brl(v*12)}).`)}${row('Contador',-cont,0,'Toda empresa precisa de contador. Usamos R$ 350 por mês.')}${row('Banco e taxas',-banco,0,'Conta da empresa e tarifas. Usamos R$ 150 por mês.')}${cpp?row('INSS da empresa (20% do pró-labore)',-cpp,0,'Para esse tipo de serviço, o Simples não inclui o INSS da empresa. Ele é pago à parte.'):''}${row('INSS do seu salário de sócio',-inssPro,0,`A empresa te paga um salário de ${brl(pro)} (o pró-labore), e sobre ele vai o INSS da sua aposentadoria. `+(precisa28?'Esse salário precisa ser pelo menos 28% do que a empresa recebe para o imposto da empresa ficar baixo.':'Usamos um salário mínimo, o menor permitido. Assim sobra mais como lucro, que não paga imposto de renda.'))}${row('Imposto de renda do pró-labore',-irPro,0,'Esse salário paga imposto de renda como qualquer salário.')}${row('Lucro que você retira',lucro,0,'O que sobra na empresa vem para você como lucro. Até R$ 50 mil por mês e R$ 600 mil por ano, não paga imposto de renda.')}${minMes?row('Imposto mínimo sobre os lucros',-minMes,0,`Como você tira mais de R$ 600 mil por ano, paga pelo menos ${pct(aliqM)} de imposto sobre tudo. Valor médio por mês.${lucro>50000?' A empresa já desconta 10% dos lucros todo mês, e a diferença é acertada na declaração.':''}`):''}${row('Sobra para você',liqPJ,1,'Pró-labore líquido mais o lucro.')}</div>
     ${lim?qa('Atenção ao limite do Simples',`Esse valor dá ${brl(v*12)} por ano, acima do limite de R$ 4,8 milhões do Simples Nacional. A empresa precisaria mudar para outro tipo de cobrança, com impostos maiores. Fale com o seu contador.`):''}
     ${qa('E para quem contrata?',`O autônomo custa ${brl(r2(v*1.2))} para quem contrata, porque a empresa paga mais 20% de INSS em cima do recibo. A sua empresa (CNPJ) custa só ${brl(v)}. Por isso muitas empresas preferem contratar CNPJ.`)}
-    ${qa('O que a reforma muda aqui?','Para a empresa pequena, quase nada: o boleto único continua. A novidade é para quem tira mais de R$ 50 mil de lucro por mês: desde 2026, paga 10% de imposto sobre o que passar disso.')}`;
+    ${qa('O que a reforma muda aqui?','Para a empresa pequena, quase nada: o boleto único do Simples continua. Para o autônomo que recebe mais de R$ 40,5 mil por ano, a partir de 2027 entram os impostos novos no serviço, o que tende a deixar a empresa ainda mais vantajosa. E, desde 2026, quem tira muito lucro paga mais: acima de R$ 50 mil por mês a empresa desconta 10%, e quem recebe mais de R$ 600 mil no ano paga um imposto mínimo. Esta conta já considera isso.')}`;
   }
   if(S.flow==='nota')html=`<p class="ask">${FLOWS.nota.title}</p>`+notaRes();
+  if(S.flow==='alug'){
+    const v=a.valor||0,desp=Math.min(a.desp||0,v),liq=r2(v-desp),dep=a.dep||0,sal=a.outra==='nao'?0:(a.renda||0),inssS=a.outra==='sal'?inssCLT(sal):0,qtd=Math.max(1,a.qtd||0);
+    const ded=inssS+dep*DEP,tot=calcIR(sal+liq,ded),so=sal?calcIR(sal,ded):{final:0,bruto:0};
+    const irA=r2(Math.max(0,tot.final-so.final)),antes=r2(Math.max(0,tot.bruto-so.bruto)),cl=calcIR(liq,dep*DEP).final;
+    const dia=a.modo==='dia',fr=dia?.6:.3,contrib=qtd>3&&v*12>LIM_ALUG,red=contrib&&!dia&&a.tipo==='res'?Math.min(v,RED_ALUG*qtd):0,baseN=Math.max(0,v-red),novo33=contrib?r2(baseN*.28*fr):0,novo27=contrib?r2(baseN*.105*fr):0;
+    const msg=irA===0?(antes>0?'Com a nova lei, o seu aluguel <b>não paga</b> imposto de renda.':'Com esse valor, o aluguel <b>não paga</b> imposto de renda.'):sal?`Como o aluguel se soma ao seu ${a.outra==='apo'?'benefício':'salário'}, ele paga imposto na faixa mais alta da tabela que você alcança. São <b>${pct(irA/v)}</b> do aluguel.`:`São <b>${pct(irA/v)}</b> do aluguel que você recebe.`;
+    html=`<p class="ask">${FLOWS.alug.title}</p><div class="res"><div class="k">Imposto de renda do aluguel, por mês</div><div class="v${irA===0?' g':''}">${brl(irA)}</div><p class="msg">${msg}</p></div>
+    <div class="duo"><div class="mini"><div class="k">Por ano</div><div class="v">${brl(r2(irA*12))}</div><div class="d">O imposto de cada mês vezes 12.</div></div><div class="mini"><div class="k">Antes da lei nova, por mês</div><div class="v">${brl(antes)}</div><div class="d">Pela regra de 2025, com os mesmos valores.</div></div></div>
+    ${qa('Como esse imposto é pago?',`<b>Se o inquilino é uma pessoa:</b> você mesmo paga todo mês, num boleto do site da Receita (o carnê-leão), até o fim do mês seguinte.${sal&&cl<irA?` O carnê-leão olha só o aluguel e dá ${brl(cl)} por mês. A diferença aparece na declaração do ano seguinte, quando o aluguel é somado ao seu ${a.outra==='apo'?'benefício':'salário'}.`:''}<br><br><b>Se o inquilino é uma empresa:</b> ela desconta o imposto do aluguel e paga por você.`)}
+    <div class="list"><h4>Como a conta foi feita</h4>${row('Aluguel recebido',v)}${desp?row('IPTU, condomínio e imobiliária',-desp,0,'O que você paga desses imóveis. Diminui o imposto.'):''}${row('Aluguel que paga imposto',liq,0,'O aluguel menos esses gastos.')}${sal?row(a.outra==='apo'?'Aposentadoria':'Salário',sal,0,'A sua outra renda, que se soma ao aluguel.'):''}${row('Imposto de renda com o aluguel',tot.final,0,'Sobre tudo o que você recebe no mês.')}${sal?row('Imposto de renda sem o aluguel',-so.final,0,'Só sobre a sua outra renda.'):''}${row('Imposto por causa do aluguel',irA,1,sal?'A diferença entre as duas contas.':'Como você não tem outra renda, é o imposto todo.')}</div>
+    ${qa('Tenho que pagar os impostos novos da reforma?',contrib?`<b>Sim.</b> Quem aluga 4 imóveis ou mais e recebe mais de R$ 260 mil por ano paga os impostos novos${dia?'. A diária até 90 dias é tratada como hotel, com desconto de 40%':', com desconto de 70%'}.${red?` Nos imóveis residenciais, cerca de R$ 650 de cada aluguel ficam de fora da conta.`:''}<br><br><b>A partir de 2027:</b> cerca de ${brl(novo27)} por mês.<br><b>A partir de 2033:</b> até ${brl(novo33)} por mês.<br><br>Esse imposto entra no valor do aluguel cobrado do inquilino. Se o inquilino for uma empresa, ela pode descontar esse valor dos impostos dela.`:`<b>Não.</b> Quem aluga até 3 imóveis, ou recebe até R$ 260 mil por ano, não paga os impostos novos da reforma. Paga só o imposto de renda.${dia?' Isso vale também para a diária: a plataforma não muda a regra.':''}`)}
+    ${qa('De onde vêm esses limites?','A lei da reforma fala em mais de 3 imóveis e R$ 240 mil por ano. Esse valor é corrigido pela inflação todo ano e hoje está perto de R$ 260 mil. A conta vale para 2027 em diante e olha o que você recebeu em 2026.')}`;
+  }
+  if(S.flow==='compimovel')html=`<p class="ask">${FLOWS.compimovel.title}</p>`+compras();
+  if(S.flow==='d13'){
+    const sal=a.sal||0,dep=a.dep||0,fer=a.qual==='fer',bruto=fer?r2(sal+sal/3):sal,inss=inssCLT(bruto),c=calcIR(bruto,inss+dep*DEP),liq=r2(bruto-inss-c.final);
+    const nome=fer?'nas férias':'no 13º';
+    html=`<p class="ask">${FLOWS.d13.title}</p><div class="res"><div class="k">Imposto de renda ${nome} (pago uma vez)</div><div class="v${c.final===0?' g':''}">${brl(c.final)}</div><p class="msg">${c.final===0&&c.bruto>0?`Com a nova lei, você <b>não paga</b> imposto de renda ${nome}.`:c.final===0?`Esse valor não paga imposto de renda.`:c.red>0?`A nova lei tira <b>${brl(c.red)}</b> do imposto ${nome}.`:`Acima de R$ 7.350, a nova lei não dá desconto.`} Você recebe <b>${brl(liq)}</b> livres.</p></div>
+    <div class="duo"><div class="mini"><div class="k">Antes da lei nova</div><div class="v">${brl(c.bruto)}</div><div class="d">O imposto pela regra de 2025, com o mesmo valor.</div></div><div class="mini"><div class="k">INSS</div><div class="v">${brl(inss)}</div><div class="d">Também é descontado, mesmo quando não há imposto de renda.</div></div></div>
+    ${qa('Como esse imposto é pago?',fer?'A empresa desconta direto no pagamento das férias, que sai até 2 dias antes de você sair. Ele é calculado separado do salário do mês.':'A empresa desconta tudo na segunda parcela, paga até 20 de dezembro. A primeira parcela, paga até 30 de novembro, vem sem desconto. O 13º é calculado separado do salário, com a mesma tabela.')}
+    <div class="list"><h4>Como a conta foi feita</h4>${row(fer?'Férias (salário + 1/3)':'13º salário',bruto,0,fer?'30 dias de férias, com o terço a mais que a lei garante.':'Um salário a mais, para quem trabalhou o ano todo.')}${row('INSS',-inss,0,'Pela tabela de 2026.')}${c.simpl?row('Desconto padrão',-SIMPL,0,'Usado porque era maior que os outros descontos.'):row('Deduções',-c.ded,0,'INSS'+(dep?` e ${dep} dependente(s)`:'')+'.')}${row('Valor que paga imposto',c.base,0)}${row('Imposto pela tabela',c.bruto,0)}${c.red?row('Desconto da nova lei',-c.red,0,'Zera o imposto até R$ 5 mil e diminui até R$ 7.350.'):''}${row('Imposto final',c.final,1)}${row('Você recebe',liq,1)}</div>
+    ${fer?qa('E se eu vender 10 dias?','O dinheiro dos 10 dias vendidos (o abono) não paga imposto de renda nem INSS. Esta conta mostra 30 dias de férias, sem venda.'):qa('E se eu não trabalhei o ano todo?','O 13º é proporcional: cada mês com pelo menos 15 dias trabalhados vale 1/12 do salário. Digite o valor proporcional no lugar do salário.')}`;
+  }
+  if(S.flow==='inv'){
+    const L=a.lucro||0,t=a.tipo,vend=a.vend||0;let tx=0,imp=0,como='',msg='',isento=false;
+    if(t==='rf'){tx={180:.225,360:.20,720:.175,mais:.15}[a.prazo]||.15;imp=r2(L*tx);msg=`A taxa é de <b>${pct(tx)}</b> sobre o rendimento, porque o dinheiro ficou ${({180:'até 6 meses',360:'de 6 meses a 1 ano',720:'de 1 a 2 anos',mais:'mais de 2 anos'})[a.prazo]} aplicado.`;como='O banco ou a corretora desconta na hora do resgate. Você não precisa fazer nada. Em fundos, parte do imposto é descontada em maio e novembro (o come-cotas).'}
+    else if(t==='isen'){isento=true;msg='Esses investimentos <b>não pagam</b> imposto de renda para pessoa física.';como='Não há nada a pagar. Basta informar na declaração anual, como rendimento isento.'}
+    else if(t==='acao'){if(a.oper==='day'){tx=.20;imp=r2(L*tx);msg='No day trade a taxa é de <b>20%</b> sobre o lucro, sem isenção.'}else if(vend<=20000){isento=true;msg='Quem vende até <b>R$ 20 mil</b> em ações no mês não paga imposto sobre o lucro.'}else{tx=.15;imp=r2(L*tx);msg='Como as vendas do mês passaram de R$ 20 mil, o lucro paga <b>15%</b>.'}como=imp?'Você mesmo paga, num boleto da Receita (DARF), até o último dia útil do mês seguinte. Perdas de outros meses podem ser descontadas do lucro.':'Não há nada a pagar. Basta informar na declaração anual.'}
+    else if(t==='fii'){if(a.fiit==='rend'){isento=true;msg='Os rendimentos mensais de fundos imobiliários <b>não pagam</b> imposto, desde que o fundo tenha mais de 50 cotistas, seja negociado na bolsa e você tenha menos de 10% das cotas.';como='Não há nada a pagar. Basta informar na declaração anual.'}else{tx=.20;imp=r2(L*tx);msg='O lucro na venda de cotas paga <b>20%</b>, sem isenção.';como='Você mesmo paga, num boleto da Receita (DARF), até o último dia útil do mês seguinte.'}}
+    else if(t==='cripto'){if(vend<=35000){isento=true;msg='Quem vende até <b>R$ 35 mil</b> de cripto no mês não paga imposto sobre o lucro.';como='Não há nada a pagar. Basta informar na declaração anual.'}else{imp=gcImp(L);tx=L?imp/L:.15;msg='Como as vendas do mês passaram de R$ 35 mil, o lucro paga <b>15%</b> (a taxa sobe só para lucros acima de R$ 5 milhões).';como='Você mesmo paga, num boleto da Receita (DARF), até o último dia útil do mês seguinte. Cripto guardada em corretora do exterior segue outra regra: 15% uma vez por ano, na declaração.'}}
+    html=`<p class="ask">${FLOWS.inv.title}</p><div class="res"><div class="k">Imposto de renda sobre esse ganho</div><div class="v${imp===0?' g':''}">${brl(imp)}</div><p class="msg">${msg} Fica com você: <b>${brl(r2(L-imp))}</b>.</p></div>
+    ${qa('Como esse imposto é pago?',como)}
+    <div class="list"><h4>Como a conta foi feita</h4>${vend?row('Total vendido no mês',vend,0,'Define se você tem isenção.'):''}${row(t==='fii'&&a.fiit==='rend'?'Rendimento recebido':'Lucro',L)}${row('Imposto'+(tx&&!isento?' ('+pct(tx)+')':''),imp,0,isento?'Isento.':'')}${row('Fica com você',r2(L-imp),1)}</div>
+    ${qa('A reforma tributária muda os investimentos?','Os impostos novos sobre consumo não valem para investimentos. O que mudou em 2026 foi o imposto de renda de quem ganha muito: lucros e dividendos acima de R$ 50 mil por mês, da mesma empresa, têm 10% descontados, e quem recebe mais de R$ 600 mil por ano passa a pagar um imposto mínimo. Investimentos sem imposto, como LCI, LCA e poupança, ficam fora dessa conta.')}`;
+  }
+  if(S.flow==='heranca'){
+    const v=a.valor||0,mg=a.uf==='mg',her=a.tipo==='her',lo=r2(v*.02),hi=r2(v*.08),mgv=r2(v*.05);
+    html=`<p class="ask">${FLOWS.heranca.title}</p><div class="res"><div class="k">Imposto sobre ${her?'a herança':'a doação'} (pago uma vez)</div><div class="v">${mg?brl(mgv):'<span class="nw">'+brl(lo)+'</span><span class="ate"> a </span><span class="nw">'+brl(hi)+'</span>'}</div><p class="msg">${mg?'Minas Gerais cobra <b>5%</b> do valor dos bens.':'Cada estado tem a sua tabela, que vai de <b>2% a 8%</b> do valor.'} Quem paga é quem recebe os bens.</p></div>
+    ${qa('Como esse imposto é pago?',her?'O imposto é pago antes da divisão dos bens, no inventário (no cartório ou na Justiça). Sem ele, os bens não passam para o seu nome. O prazo e as multas variam conforme o estado.':'O imposto é pago antes de registrar a doação, normalmente antes da escritura no cartório.')}
+    ${qa('O que mudou com a reforma?',`Desde 2026, uma lei nacional obriga todos os estados a cobrar mais de quem recebe mais (a taxa sobe com o valor), com teto de 8%. O imposto também passa a ser calculado pelo valor de mercado dos bens. ${mg?'Minas Gerais ainda cobra 5% fixos e precisa aprovar uma lei estadual para mudar. A tabela nova só pode valer no ano seguinte à aprovação.':'Vários estados ainda estão ajustando as suas leis. Confira a tabela do seu estado com um contador.'}`)}
+    ${qa('Tenho que pagar imposto de renda?','Quem recebe não paga imposto de renda sobre a herança ou a doação. Mas, se os bens forem passados por um valor maior do que o declarado por quem doou ou faleceu, a diferença paga 15% de imposto de renda, que sai dos bens de quem passou.')}`;
+  }
   if(S.flow==='venda')html=`<p class="ask">${FLOWS.venda.title}</p>`+vendaRes();
   if(S.flow==='cp')html=`<p class="ask">${FLOWS.cp.title}</p>`+compras();
   app.innerHTML=`<div class="fade"><div class="top"><button class="link" id="bk">‹ Voltar</button><button class="link" id="hm">Início</button></div>${html}${answers()}<button class="cta ghost" id="lear">O que muda com a reforma?</button><button class="cta ghost" id="again" style="margin-top:12px">Fazer outra pergunta</button></div>${foot()}`;
@@ -434,7 +518,7 @@ function notaRes(){
   if(a.reg==='mei'){
     return `<div class="res"><div class="k">Imposto a mais por esta nota</div><div class="v g">R$ 0,00</div><p class="msg">No MEI você não paga imposto por nota. Paga um valor fixo de <b>${brl(MEI_DAS)}</b> por mês, venda muito ou pouco.</p></div>
     <div class="list"><h4>O boleto fixo do MEI</h4>${row('INSS (5% do salário mínimo)',81.05,0,'Garante aposentadoria, auxílio-doença e outros benefícios.')}${row('ISS da prefeitura',5,0,'Valor fixo para quem presta serviço.')}${row('Total por mês',MEI_DAS,1,'Vence todo dia 20.')}</div>
-    ${qa('Qual é a regra para continuar no MEI?','O MEI pode receber até R$ 81 mil por ano. Dentista, advogado, contador e outras profissões com conselho não podem ser MEI. Se passar desse valor, vira uma empresa no Simples, com outro imposto.')}
+    ${qa('Qual é a regra para continuar no MEI?','O MEI pode receber até R$ 81 mil por ano. Uma lei de 2026 aumentou esse limite para R$ 110 mil em 2027 e R$ 140 mil em 2028. Dentista, advogado, contador e outras profissões com conselho não podem ser MEI. Se passar desse valor, vira uma empresa no Simples, com outro imposto.')}
     ${qa('O que a reforma muda para o MEI?','Quase nada. O MEI continua pagando o mesmo boleto fixo por mês.')}`;
   }
   if(a.reg==='simples'){
@@ -463,8 +547,8 @@ function notaRes(){
     const isd=issDe(a),iss=r2(v*isd.taxa),emp=a.cli==='emp',inss=r2(Math.min(v,TETO)*(emp?.11:.20)),c=calcIR(v,inss);
     hoje=r2(inss+c.final+iss);
     itens=[row('Valor do serviço',v),row('INSS ('+(emp?'11%':'20%')+')',-inss,0,emp?'A empresa desconta e paga por você. Garante a sua aposentadoria.':'Você paga um boleto do INSS até o dia 15 do mês seguinte. Garante a sua aposentadoria.'),row('Imposto de renda',-c.final,0,emp?'A empresa já desconta do seu pagamento. Quem ganha até R$ 5 mil no mês não paga.':'Você paga um boleto no site da Receita até o fim do mês seguinte. Quem ganha até R$ 5 mil no mês não paga.'),row('ISS ('+pct(isd.taxa)+')',-iss,0,'Imposto da prefeitura. Em muitas cidades o autônomo paga um valor fixo por ano, que pode sair mais barato.'),row('Fica para você',r2(v-hoje),1)];
-    why='A conta supõe que você só recebeu esse valor no mês. Se recebeu mais, o imposto de renda pode subir.';
-    y27='Para o autônomo, quase nada. Só quem recebe mais de R$ 81 mil por ano vai ter que cobrar os impostos novos na nota, como uma empresa.';
+    why=(emp?'A empresa que te paga desconta o INSS e o imposto de renda e paga por você. O ISS você acerta com a prefeitura.':'Cada um tem o seu boleto: o INSS até o dia 15 do mês seguinte, o imposto de renda (carnê-leão) até o fim do mês seguinte e o ISS conforme a regra da prefeitura.')+'<br><br>A conta supõe que você só recebeu esse valor no mês. Se recebeu mais, o imposto de renda pode subir.';
+    y27='Quem trabalha como autônomo e recebe até metade do limite do MEI (hoje R$ 40,5 mil por ano) não paga os impostos novos. Acima disso, a partir de 2027, o autônomo passa a ter que cobrar os impostos novos no serviço, como uma empresa. Vale conversar com um contador sobre abrir MEI ou empresa.';
   }
   const pc=v?hoje/v:0;
   return `<div class="res"><div class="k">Imposto desta nota (pago uma vez, só sobre ela)</div><div class="v">${brl(hoje)}</div><p class="msg">São <b>${pct(pc)}</b> do valor. Sobram <b>${brl(r2(v-hoje))}</b>.</p></div>
@@ -487,14 +571,14 @@ function vendaRes(){
   ${imp?qa('Como e quando pagar?','Você gera um boleto num programa gratuito da Receita (o GCAP). O prazo é o fim do mês seguinte ao da venda. Se atrasar, paga multa e juros.'):''}
   ${qa('Tenho que pagar os impostos novos da reforma?','Não. Quem vende uma coisa sua de vez em quando não paga os impostos novos da reforma. '+(a.bem==='imovel'?'Só paga quem vive de vender imóveis, por exemplo quem vende mais de 3 por ano.':'Só paga quem vende como negócio, com frequência.'))}
   ${a.bem==='imovel'?qa('E o ITBI?','O ITBI é o imposto da prefeitura na compra do imóvel. Quem paga é quem compra, não quem vende. Fica em torno de 2% a 3% do valor.'):''}
-  ${qa('Pode ser menos?',a.bem==='imovel'?'Pode. Quanto mais tempo você tem o imóvel, menor o imposto, e esta calculadora não faz essa conta. A comissão do corretor paga por você também diminui o imposto. Confirme com o seu contador.':'Se você vende por menos do que pagou, como acontece com a maioria dos carros, não há imposto.')}`;
+  ${qa('Pode ser menos?',a.bem==='imovel'?'Pode. Quanto mais tempo você tem o imóvel, menor o imposto, e esta calculadora não faz essa conta. A comissão do corretor paga por você também diminui o imposto. Confirme com o seu contador.':a.bem==='veiculo'?'Se você vende por menos do que pagou, como acontece com a maioria dos carros, não há imposto.':'Se você vende por menos do que pagou, não há imposto. E se o total que você vender no mês, de bens do mesmo tipo, ficar em até R$ 35 mil, também não há imposto.')}`;
 }
 
 function compras(){
   const a=S.a,c=CAT[a.cat]||CAT.geral,v=a.valor||0;
   let base=v,isento=false,redutor=0;
   if(a.cat==='imovel'){if(a.quem==='pf')isento=true;else{redutor=Math.min(100000,v);base=v-redutor}}
-  if(a.cat==='aluguel'){if(a.quem==='pf')isento=true;else{redutor=Math.min(600,v);base=v-redutor}}
+  if(a.cat==='aluguel'){if(a.quem==='pf')isento=true;else{redutor=Math.min(RED_ALUG,v);base=v-redutor}}
   // O valor digitado é o preço final, com os impostos dentro. Tiramos de dentro dele quanto é imposto.
   const f=isento?0:c.f,sr=c.is||0;
   const dentro=(r,si)=>{const pr=(v+redutor*r)/(1+r+si);const cb=r2(Math.max(0,pr-redutor)*r),se=r2(pr*si);return{pr:r2(v-cb-se),cb,se,t:r2(cb+se)}};
@@ -503,7 +587,7 @@ function compras(){
   const [tg,tt,tx]=c.trend,tagc=tg==='up'?'up':tg==='down'?'down':'';
   const mensal=a.cat==='aluguel'||a.freq==='mes';
   const titulo=(a.freq==='mes'?'Imposto dentro de cada mensalidade de ':a.cat==='aluguel'?'Imposto dentro de cada aluguel de ':a.cat==='imovel'?'Imposto dentro do preço do imóvel de ':'Imposto dentro do preço de ')+brl(v)+', a partir de 2033';
-  const big=f||is?`${brl(L.t)}<span style="font-size:.45em;color:var(--soft)"> a </span>${brl(total)}`:'R$ 0,00';
+  const big=f||is?`<span class="nw">${brl(L.t)}</span><span class="ate"> a </span><span class="nw">${brl(total)}</span>`:'R$ 0,00';
   let msg=isento?(a.cat==='imovel'?'Imóvel usado comprado de uma pessoa comum <b>não paga</b> os impostos novos.':'Aluguel de quem tem poucos imóveis <b>não paga</b> os impostos novos.')
     :f===0?'Esses alimentos têm <b>imposto zero</b> na reforma.':f<1?`${c.n||c.t} paga <b>só ${Math.round(f*100)}%</b> do imposto normal.`:'Esse tipo de compra paga o imposto normal, sem desconto.';
   if(f||is)msg+=` Isso é <b>${pct(L.t/v)} a ${pct(H.t/v)}</b> do preço que você paga.`;
@@ -514,7 +598,7 @@ function compras(){
   const fase=(t,x,d)=>`<div class="li" style="display:block"><div style="display:flex;justify-content:space-between;gap:12px"><span>${t}</span><span><b>${brl(x)}</b></span></div><div class="bar"><i style="width:${x/mx*100}%"></i></div>${d?`<small style="color:var(--soft);font-size:14px">${d}</small>`:''}</div>`;
   const nota=`<div class="list"><h4>Como deve aparecer na nota fiscal (estimativa 2033)</h4>
     ${row(a.cat==='aluguel'?'Aluguel sem impostos':'Preço sem impostos',H.pr,0,'O que fica com quem vende.')}
-    ${redutor&&!isento?row('Parte que não paga imposto',`(${brl(redutor)})`,0,a.cat==='imovel'?'Os primeiros R$ 100 mil do imóvel novo não pagam imposto. Por isso o imposto fica menor. Esse valor já está dentro do preço acima.':'Os primeiros R$ 600 do aluguel não pagam imposto. Por isso o imposto fica menor. Esse valor já está dentro do preço acima.'):''}
+    ${redutor&&!isento?row('Parte que não paga imposto',`(${brl(redutor)})`,0,a.cat==='imovel'?'Os primeiros R$ 100 mil do imóvel novo não pagam imposto. Por isso o imposto fica menor. Esse valor já está dentro do preço acima.':'Os primeiros cerca de R$ 650 do aluguel não pagam imposto. Por isso o imposto fica menor. Esse valor já está dentro do preço acima.'):''}
     ${row('Impostos novos (CBS e IBS)',f?brl(hi):'R$ 0,00',0,f?`Os dois impostos novos: um federal (CBS) e um dos estados e cidades (IBS). Conta feita com a taxa mais alta prevista, 28%${f<1?', com o desconto para esse tipo de compra':''}.`:'Imposto zero para esse caso.')}
     ${is?row('Imposto Seletivo',is,0,`Imposto extra sobre o que faz mal à saúde ou ao meio ambiente. Começa em 2027. A taxa de ${pct(sr)} ainda é uma proposta e pode mudar.`):''}
     ${row('Total que você paga',v,1,'O preço que você digitou. Os impostos já estão dentro dele, não vêm somados por cima.')}</div>`;
@@ -524,10 +608,11 @@ function compras(){
   ${qa('Esse imposto vai ser somado ao preço?',trocas)}
   ${qa('O preço vai subir ou cair?',tx,`<span class="tag ${tagc}">${tt}</span>`)}
   ${nota}
+  ${a.cat==='imovel'?qa('E o ITBI e o cartório?','Além disso, quem compra paga o ITBI à prefeitura, em geral de 2% a 3% do valor, e as taxas de escritura e registro no cartório. Esses valores não mudam com a reforma.'):''}
   ${qa('Eu posso descontar esse imposto?','Não. Quem compra para uso próprio paga o imposto e não recebe de volta. Só as empresas podem descontar o imposto que pagaram nas compras delas. '+(cash?'Mas a sua família recebe uma parte de volta (o <b>cashback</b>): quase todo o imposto federal da conta de luz, água, gás de botijão e telefone, e um pouco das outras compras.':'A exceção são as famílias de baixa renda do CadÚnico, que recebem uma parte de volta.'))}
   ${qa('Por que é uma faixa e não um número exato?','Porque o governo ainda não definiu a taxa final, que vale a partir de 2033. Especialistas calculam entre 26,5% e 28%.')}
   <div class="list"><h4>Ano a ano: quanto do preço de ${brl(v)} é imposto</h4>
-  ${fase('2026',dentro(.01*f,0).t,'Só um teste de 1%. As empresas não pagam de verdade, então o preço não muda.')}
+  ${fase('2026',0,'Ano de teste: aparece na nota uma taxa de 1%, mas ninguém paga de verdade. O preço não muda.')}
   ${fase('2027 e 2028',dentro(.105*f,sr).t,'Começa o novo imposto federal, no lugar de dois impostos antigos.'+(is?' O Imposto Seletivo começa.':''))}
   ${fase('2029 a 2032',dentro((.105+.28)/2*f,sr).t,'O novo imposto dos estados e cidades vai crescendo, e os antigos vão diminuindo.')}
   ${fase('2033 em diante',total,'A mudança termina. Ficam só os impostos novos.')}</div>`;
@@ -553,7 +638,7 @@ function guide(){
   ${sec('Quem vai pagar menos?',`<div class="list" style="margin:0;padding:0 14px">${row('Cesta básica, frutas, verduras e ovos','zero')}${row('Saúde, educação, remédios, alguns alimentos','-60%')}${row('Bares, restaurantes, hotéis e turismo','-40%')}${row('Profissões regulamentadas (advogado, contador...)','-30%')}${row('Venda de imóveis','-50%')}${row('Aluguel','-70%')}</div><p style="margin-top:12px">O desconto é sobre a alíquota cheia. Um serviço de saúde paga 40% de 28%, ou seja, cerca de 11%.</p>`)}
   ${sec('O que é o Imposto Seletivo?',`<p>É o chamado "imposto do pecado": um imposto extra sobre o que faz mal à saúde ou ao meio ambiente. Vale para <b>cigarro, bebidas alcoólicas, refrigerantes e bebidas açucaradas, carros e picapes, barcos e aviões, minérios e apostas (bets)</b>. Começa em 2027 e é cobrado uma vez só, na fábrica ou na importação.</p><p>As taxas propostas pelo governo para 2027 vão de 2,6% (refrigerante) e 4,2% (cerveja) até mais de 60% (cigarro). Carros elétricos e econômicos pagam menos.</p>`)}
   ${sec('Vou receber imposto de volta (cashback)?',`<p>Se a sua família está no <b>CadÚnico</b> com renda de até meio salário mínimo por pessoa, sim:</p><div class="list" style="margin:0;padding:0 14px">${row('Luz, água, esgoto, gás de botijão e telefone','100% da CBS')}${row('Demais compras','20%')}</div><p style="margin-top:12px">O cashback da CBS começa em 2027 e o do IBS em 2029. A devolução é ligada ao CPF informado na compra.</p>`)}
-  ${sec('E quem compra ou aluga imóvel?',`<p><b>Imóvel novo</b> de construtora: paga metade da alíquota, e os primeiros R$ 100 mil do valor ficam fora da conta (redutor social).</p><p><b>Imóvel usado</b> vendido por pessoa comum: não paga CBS nem IBS.</p><p><b>Aluguel:</b> só cobra quem tem mais de 3 imóveis e recebe mais de R$ 240 mil de aluguel por ano. Nesse caso paga 30% da alíquota, com R$ 600 por mês de desconto fixo no aluguel residencial.</p>`)}
+  ${sec('E quem compra ou aluga imóvel?',`<p><b>Imóvel novo</b> de construtora: paga metade da alíquota, e os primeiros R$ 100 mil do valor ficam fora da conta (redutor social).</p><p><b>Imóvel usado</b> vendido por pessoa comum: não paga CBS nem IBS.</p><p><b>Aluguel:</b> só cobra quem aluga 4 imóveis ou mais e recebe mais de R$ 260 mil de aluguel por ano. Nesse caso paga 30% da alíquota, com cerca de R$ 650 por mês de desconto fixo no aluguel residencial. Aluguel por diária, de até 90 dias, é tratado como hotel: paga 60% da alíquota.</p>`)}
   ${sec('O que mudou no imposto de renda?',`<div class="list" style="margin:0 0 12px;padding:0 14px">${row('Até R$ 5 mil por mês','isento')}${row('De R$ 5 mil a R$ 7.350','desconto parcial')}${row('Acima de R$ 7.350','sem mudança')}</div><p>Vale desde janeiro de 2026 (Lei 15.270/2025). Para compensar, quem ganha muito passa a ter um <b>imposto mínimo</b>: acima de R$ 600 mil por ano, a pessoa precisa pagar no mínimo uma parte, que chega a 10% para quem ganha R$ 1,2 milhão ou mais. E lucros e dividendos acima de R$ 50 mil por mês, de uma mesma empresa, têm 10% retidos na fonte.</p>`)}
   ${sec('E o Simples Nacional e o MEI?',`<p>Continuam existindo. A CBS e o IBS passam a fazer parte da guia única do Simples. A partir de 2027, a empresa do Simples pode escolher pagar a CBS e o IBS por fora, para que os clientes que são empresas aproveitem o crédito.</p>`)}
   <button class="cta ghost" id="calc">Fazer uma conta</button></div>${foot()}<div style="height:80px"></div>${flutua('Olá! Li o guia "O que muda com a reforma tributária?" na Calculadora da Reforma Tributária e quero tirar uma dúvida com um contador.')}`;
@@ -565,7 +650,7 @@ function guide(){
 function foot(){return `<div class="foot">Regras usadas: Lei 15.270/2025 (imposto de renda), tabela do INSS de 2026, Lei Complementar 214/2025 (CBS, IBS e Imposto Seletivo) e CBS de 10,5% para 2027 (Resolução do Senado nº 61/2026). As taxas do Imposto Seletivo são as propostas para 2027. É uma estimativa para orientação e não substitui o seu contador. <a href="https://planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm">Ler a LC 214</a> · <a href="https://legis.senado.leg.br/norma/41758136/publicacao/41762089">Ler a Lei 15.270</a></div>`}
 
 const fromHash=()=>{const h=location.hash.slice(1);return Object.keys(HASH).find(k=>HASH[k]===h)||null};
-addEventListener('hashchange',()=>{const f=fromHash();if(f!==S.flow){S={flow:f,i:0,a:{}};render()}});
+addEventListener('hashchange',()=>{const f=fromHash();if(f!==S.flow){S={flow:f,i:0,a:f==='compimovel'?{cat:'imovel'}:{}};render()}});
 const start=d=>{if(d&&d.flow!==undefined&&(d.flow===null||FLOWS[d.flow]))S={flow:d.flow,i:d.i|0,a:d.a||{}};else S.flow=fromHash();render()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
