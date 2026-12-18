@@ -243,7 +243,7 @@ cp:{title:'Quanto de imposto vou pagar nas compras?',desc:'Quanto do preço é i
  {id:'quem',type:'choice',q:'Quem está vendendo o imóvel?',when:s=>s.cat==='imovel',opts:[['emp','Construtora ou incorporadora','Imóvel novo',''],['pf','Uma pessoa comum','Imóvel usado','']]},
  {id:'quem',type:'choice',q:'Quem é o dono do imóvel?',when:s=>s.cat==='aluguel',opts:[['emp','Imobiliária, empresa ou grande proprietário','Mais de 3 imóveis e mais de R$ 240 mil de aluguel por ano',''],['pf','Uma pessoa comum','Até 3 imóveis alugados','']]},
  {id:'freq',type:'choice',q:'Você paga isso uma vez ou todo mês?',help:'Mensalidade de escola, plano de saúde, academia e assinaturas são pagos todo mês.',when:s=>!['imovel','aluguel','carro'].includes(s.cat),opts:[['uma','Uma vez só','Uma compra ou um serviço avulso',''],['mes','Todo mês','Mensalidade, plano, assinatura','']]},
- {id:'valor',type:'money',q:s=>s.cat==='aluguel'?'Qual é o valor do aluguel por mês?':s.cat==='imovel'?'Qual é o valor total do imóvel?':s.freq==='mes'?'Quanto você paga por mês, sem imposto?':'Qual é o preço da compra, sem imposto?',help:s=>s.cat==='aluguel'?'O valor de um mês de aluguel.':s.freq==='mes'?'O valor de uma mensalidade.':'O valor de uma compra, pago uma vez.',chips:s=>s.cat==='imovel'?[200000,350000,500000,1000000]:s.cat==='aluguel'?[1000,2000,3500,6000]:s.cat==='carro'?[60000,100000,150000,250000]:[50,500,2000,10000]},
+ {id:'valor',type:'money',q:s=>s.cat==='aluguel'?'Qual é o valor do aluguel por mês?':s.cat==='imovel'?'Qual é o valor total do imóvel?':s.freq==='mes'?'Quanto você paga por mês?':'Qual é o preço da compra?',help:s=>(s.cat==='aluguel'?'O valor de um mês de aluguel':s.freq==='mes'?'O valor de uma mensalidade':'O preço que você paga, como aparece na etiqueta ou no orçamento')+'. A gente mostra quanto desse valor é imposto.',chips:s=>s.cat==='imovel'?[200000,350000,500000,1000000]:s.cat==='aluguel'?[1000,2000,3500,6000]:s.cat==='carro'?[60000,100000,150000,250000]:[50,500,2000,10000]},
  {id:'cad',type:'choice',q:'Sua família está no CadÚnico?',help:'É o cadastro de programas sociais. Vale para famílias com renda de até meio salário mínimo por pessoa.',when:s=>!['imovel','aluguel','carro'].includes(s.cat),opts:[['s','Sim','','sim'],['n','Não','','nao']]}
 ]},
 nota:{title:'Quanto de imposto sai desta nota de serviço?',desc:'A conta na hora, para MEI, Simples, Lucro Presumido ou autônomo',icon:'nota',steps:[
@@ -495,27 +495,30 @@ function compras(){
   let base=v,isento=false,redutor=0;
   if(a.cat==='imovel'){if(a.quem==='pf')isento=true;else{redutor=Math.min(100000,v);base=v-redutor}}
   if(a.cat==='aluguel'){if(a.quem==='pf')isento=true;else{redutor=Math.min(600,v);base=v-redutor}}
-  const f=isento?0:c.f,is=r2(v*(c.is||0));
-  const lo=r2(base*.265*f),hi=r2(base*.28*f),y27=r2(base*.105*f);
-  const total=r2(hi+is),tot=r2(v+total);
+  // O valor digitado é o preço final, com os impostos dentro. Tiramos de dentro dele quanto é imposto.
+  const f=isento?0:c.f,sr=c.is||0;
+  const dentro=(r,si)=>{const pr=(v+redutor*r)/(1+r+si);const cb=r2(Math.max(0,pr-redutor)*r),se=r2(pr*si);return{pr:r2(v-cb-se),cb,se,t:r2(cb+se)}};
+  const L=dentro(.265*f,sr),H=dentro(.28*f,sr),is=H.se;
+  const lo=L.cb,hi=H.cb,total=H.t;
   const [tg,tt,tx]=c.trend,tagc=tg==='up'?'up':tg==='down'?'down':'';
   const mensal=a.cat==='aluguel'||a.freq==='mes';
-  const titulo=a.freq==='mes'?'Imposto em cada mensalidade, a partir de 2033':a.cat==='aluguel'?'Imposto em cada mês de aluguel, a partir de 2033':a.cat==='imovel'?'Imposto na compra do imóvel (pago uma vez), a partir de 2033':'Imposto nessa compra (pago uma vez, junto com o preço), a partir de 2033';
-  const big=f||is?`${brl(r2(lo+is))}<span style="font-size:.45em;color:var(--soft)"> a </span>${brl(total)}`:'R$ 0,00';
+  const titulo=(a.freq==='mes'?'Imposto dentro de cada mensalidade de ':a.cat==='aluguel'?'Imposto dentro de cada aluguel de ':a.cat==='imovel'?'Imposto dentro do preço do imóvel de ':'Imposto dentro do preço de ')+brl(v)+', a partir de 2033';
+  const big=f||is?`${brl(L.t)}<span style="font-size:.45em;color:var(--soft)"> a </span>${brl(total)}`:'R$ 0,00';
   let msg=isento?(a.cat==='imovel'?'Imóvel usado comprado de uma pessoa comum <b>não paga</b> os impostos novos.':'Aluguel de quem tem poucos imóveis <b>não paga</b> os impostos novos.')
     :f===0?'Esses alimentos têm <b>imposto zero</b> na reforma.':f<1?`${c.n||c.t} paga <b>só ${Math.round(f*100)}%</b> do imposto normal.`:'Esse tipo de compra paga o imposto normal, sem desconto.';
-  if(is)msg+=` Soma também o <b>Imposto Seletivo</b>, de cerca de ${pct(c.is)}. Essa taxa ainda é uma proposta e pode mudar.`;
+  if(f||is)msg+=` Isso é <b>${pct(L.t/v)} a ${pct(H.t/v)}</b> do preço que você paga.`;
+  if(is)msg+=` Inclui o <b>Imposto Seletivo</b>, de cerca de ${pct(sr)}. Essa taxa ainda é uma proposta e pode mudar.`;
   const cash=a.cad==='s'&&(f||is);
   if(cash)msg+=' Como sua família está no CadÚnico, <b>parte volta para você</b>.';
   const mx=Math.max(total,1);
   const fase=(t,x,d)=>`<div class="li" style="display:block"><div style="display:flex;justify-content:space-between;gap:12px"><span>${t}</span><span><b>${brl(x)}</b></span></div><div class="bar"><i style="width:${x/mx*100}%"></i></div>${d?`<small style="color:var(--soft);font-size:14px">${d}</small>`:''}</div>`;
   const nota=`<div class="list"><h4>Como deve aparecer na nota fiscal (estimativa 2033)</h4>
-    ${row(a.cat==='aluguel'?'Aluguel':'Preço do produto ou serviço',v,0,'O valor que fica com quem vende.')}
-    ${redutor&&!isento?row('Redutor social',`- ${brl(redutor)}`,0,a.cat==='imovel'?'Os primeiros R$ 100 mil do imóvel novo não pagam imposto.':'Os primeiros R$ 600 do aluguel não pagam imposto.'):''}
-    ${row('Impostos novos (CBS e IBS)',f?`${brl(lo)} a ${brl(hi)}`:'R$ 0,00',0,f?`Os dois impostos novos: um federal (CBS) e um dos estados e cidades (IBS). Juntos, devem ficar entre 26,5% e 28%${f<1?', com desconto para esse tipo de compra':''}.`:'Imposto zero para esse caso.')}
-    ${is?row('Imposto Seletivo',is,0,'Imposto extra sobre o que faz mal à saúde ou ao meio ambiente. Começa em 2027.'):''}
-    ${row('Total que você paga',`até ${brl(tot)}`,1,'Esse é o preço final. O imposto já está dentro dele.')}</div>`;
-  const trocas=f||is?`<b>Não. Ele já está dentro do preço</b>, não vem somado por cima.<br><br>Hoje você já paga imposto nessa compra, só que escondido no preço. Os impostos novos entram no lugar dos antigos. Então o valor acima não é um imposto a mais: é o mesmo imposto, com outro nome e aparecendo separado na nota.${is?'<br><br><b>A exceção é o Imposto Seletivo.</b> Ele é uma cobrança nova, que não existe hoje, e pode deixar o preço mais caro.':''}`:'Não. Esse caso não paga os impostos novos.';
+    ${row(a.cat==='aluguel'?'Aluguel sem impostos':'Preço sem impostos',H.pr,0,'O que fica com quem vende.')}
+    ${redutor&&!isento?row('Parte que não paga imposto',`(${brl(redutor)})`,0,a.cat==='imovel'?'Os primeiros R$ 100 mil do imóvel novo não pagam imposto. Por isso o imposto fica menor. Esse valor já está dentro do preço acima.':'Os primeiros R$ 600 do aluguel não pagam imposto. Por isso o imposto fica menor. Esse valor já está dentro do preço acima.'):''}
+    ${row('Impostos novos (CBS e IBS)',f?brl(hi):'R$ 0,00',0,f?`Os dois impostos novos: um federal (CBS) e um dos estados e cidades (IBS). Conta feita com a taxa mais alta prevista, 28%${f<1?', com o desconto para esse tipo de compra':''}.`:'Imposto zero para esse caso.')}
+    ${is?row('Imposto Seletivo',is,0,`Imposto extra sobre o que faz mal à saúde ou ao meio ambiente. Começa em 2027. A taxa de ${pct(sr)} ainda é uma proposta e pode mudar.`):''}
+    ${row('Total que você paga',v,1,'O preço que você digitou. Os impostos já estão dentro dele, não vêm somados por cima.')}</div>`;
+  const trocas=f||is?`<b>Não. Ele já está dentro do preço</b>, não vem somado por cima.<br><br>Hoje você já paga imposto nessa compra, só que escondido no preço. Os impostos novos entram no lugar dos antigos. Então o valor acima não é um imposto a mais: é o mesmo imposto, com outro nome e aparecendo separado na nota.${is?'<br><br><b>A exceção é o Imposto Seletivo.</b> Ele é uma cobrança nova, que não existe hoje. Por isso, esse tipo de produto pode ficar mais caro do que é hoje. A taxa ainda é uma proposta.':''}`:'Não. Esse caso não paga os impostos novos.';
   return `<div class="res"><div class="k">${titulo}</div><div class="v${!f&&!is?' g':''}">${big}</div><p class="msg">${msg}</p></div>
   ${mensal&&(f||is)?`<div class="duo"><div class="mini"><div class="k">Por mês</div><div class="v">até ${brl(total)}</div><div class="d">Em cada ${a.cat==='aluguel'?'aluguel':'mensalidade'} de ${brl(v)}.</div></div><div class="mini"><div class="k">Por ano</div><div class="v">até ${brl(r2(total*12))}</div><div class="d">Somando os 12 meses do ano.</div></div></div>`:''}
   ${qa('Esse imposto vai ser somado ao preço?',trocas)}
@@ -523,10 +526,10 @@ function compras(){
   ${nota}
   ${qa('Eu posso descontar esse imposto?','Não. Quem compra para uso próprio paga o imposto e não recebe de volta. Só as empresas podem descontar o imposto que pagaram nas compras delas. '+(cash?'Mas a sua família recebe uma parte de volta (o <b>cashback</b>): quase todo o imposto federal da conta de luz, água, gás de botijão e telefone, e um pouco das outras compras.':'A exceção são as famílias de baixa renda do CadÚnico, que recebem uma parte de volta.'))}
   ${qa('Por que é uma faixa e não um número exato?','Porque o governo ainda não definiu a taxa final, que vale a partir de 2033. Especialistas calculam entre 26,5% e 28%.')}
-  <div class="list"><h4>Ano a ano${a.cat==='aluguel'?' (por mês de aluguel)':a.freq==='mes'?' (por mensalidade)':' (nessa mesma compra)'}</h4>
-  ${fase('2026',r2(base*.01*f),'Só um teste de 1%. As empresas não pagam de verdade, então o preço não muda.')}
-  ${fase('2027 e 2028',r2(y27+is),'Começa o novo imposto federal, no lugar de dois impostos antigos.'+(is?' O Imposto Seletivo começa.':''))}
-  ${fase('2029 a 2032',r2((y27+hi)/2+is),'O novo imposto dos estados e cidades vai crescendo, e os antigos vão diminuindo.')}
+  <div class="list"><h4>Ano a ano: quanto do preço de ${brl(v)} é imposto</h4>
+  ${fase('2026',dentro(.01*f,0).t,'Só um teste de 1%. As empresas não pagam de verdade, então o preço não muda.')}
+  ${fase('2027 e 2028',dentro(.105*f,sr).t,'Começa o novo imposto federal, no lugar de dois impostos antigos.'+(is?' O Imposto Seletivo começa.':''))}
+  ${fase('2029 a 2032',dentro((.105+.28)/2*f,sr).t,'O novo imposto dos estados e cidades vai crescendo, e os antigos vão diminuindo.')}
   ${fase('2033 em diante',total,'A mudança termina. Ficam só os impostos novos.')}</div>`;
 }
 
