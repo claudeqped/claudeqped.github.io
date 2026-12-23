@@ -363,7 +363,7 @@ function go(flow){S={flow,i:0,a:flow==='compimovel'?{cat:'imovel'}:{},g:S.g};if(
 function next(){S.i++;render();}
 function back(){if(S.i>0)S.i--;else return go(null);render();}
 // Trava de validade: depois desta data a página mostra "acesso expirado". Para remover, deixe EXPIRA=''.
-const EXPIRA='2026-12-18T13:00:00Z'; // 10h de 18/12/2026 no horário de Brasília
+const EXPIRA=''; // sem trava (liberada de novo em 23/12/2026 a pedido do contador)
 const expirou=()=>EXPIRA&&Date.now()>=Date.parse(EXPIRA);
 function bloqueio(){app.innerHTML=`<div class="fade" style="text-align:center;margin:auto 0"><h1>Acesso expirado</h1><p class="sub">Este link de demonstração da Calculadora da Reforma Tributária não está mais disponível.</p>${CONTATO?`<a class="cta" href="${CONTATO}?text=${encodeURIComponent('Olá! Tentei abrir a Calculadora da Reforma Tributária, mas o link expirou.')}" target="_blank" rel="noopener" style="text-decoration:none;max-width:360px;margin:0 auto">Fale com o contador</a>`:''}</div>`}
 if(EXPIRA){const ms=Date.parse(EXPIRA)-Date.now();if(ms>0&&ms<2147483647)setTimeout(()=>render(),ms+500)}
